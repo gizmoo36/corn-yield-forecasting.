@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corn Belt · Yield atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#183c33;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#123c33;color:#fff}
+main,.top{max-width:1320px;margin:auto;padding:22px 4%}.top,.flex,section,.controls,.kpi{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font:26px Georgia}.brand b{color:#ffce5b}
+h1,h2,p{margin:0}h1{font:normal clamp(32px,4vw,48px)/1.15 Georgia;letter-spacing:-1.5px}h2{font-size:17px}p,small{color:#526a60}small,label,.tag{font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:1px}.tag{color:#d2dfcc}.title{margin:6px 0 20px}.title p{margin-top:7px}
+button,select{font:inherit;font-size:14px;color:inherit;border:1px solid #c8d3ca;border-radius:7px;background:white;padding:9px;cursor:pointer}
+.controls{align-items:end;flex-wrap:wrap;margin-bottom:17px}label{flex:1;color:#426053}select{display:block;width:100%;font-weight:500;margin-top:4px;color:#123c33}button{background:#123c33;color:white;padding:11px 18px}
+article,.kpi{background:white;border:1px solid #dbe2d9;border-radius:12px;padding:19px 22px}.kpi{margin:0 0 16px;display:grid;grid-template-columns:repeat(4,1fr)}.kpi div+div{border-left:1px solid #dbe2d9;padding-left:22px}.kpi b{font:normal 33px Georgia;display:block}section{align-items:stretch;display:grid;grid-template-columns:1.38fr 1fr}.stack{display:grid;gap:14px;align-content:start;min-width:0}article{min-width:0}
+svg{display:block;width:100%}#map{margin:12px auto;max-height:430px}.county{stroke:#fff;stroke-width:1.7;fill-rule:evenodd;cursor:pointer}.county:hover,.county.active{fill:#ffce5b;stroke:#153627;stroke-width:5}
+#key{display:flex;gap:2px;align-items:center;font-size:12px;color:#40564f;margin:14px 0 5px}#key i{height:9px;flex:1}#key span{padding:0 7px}
+#county{max-width:58%;margin:0}#detail{margin-top:12px;font-size:14px}table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}td,th{padding:9px 4px;border-bottom:1px solid #e3e8e2;text-align:right}td:first-child,th:first-child{text-align:left}th{color:#60736a;font-size:12px}tr.sel{font-weight:700;background:#edf5e9}tbody tr{cursor:pointer}tbody tr:hover{background:#fff6d8}#note{font-size:13px;color:#765016;background:#fff0c9;border-radius:8px;margin:0 0 15px;padding:10px 14px}#note:empty{display:none}.hint,footer{font-size:12px;color:#576d63}footer{padding:16px 0}#tip{position:fixed;pointer-events:none;background:#123c33;color:white;padding:8px 12px;border-radius:6px;font-size:13px;max-width:225px}#chart{margin-top:10px}.b{font-weight:600}#field{margin:0;max-width:54%}
+@media(max-width:900px){section{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr}.kpi{grid-template-columns:1fr 1fr}.kpi div:nth-child(3){padding:0;border:none}article,.kpi{padding:15px}.tag{font-size:9px}.brand{font-size:20px}.kpi b{font-size:26px}td,th{padding:8px 2px;font-size:11px}}
+</style></head>
+<body><header><div class="top"><div class="brand"><b>///</b> &nbsp; Corn Belt &nbsp;·&nbsp; Yield atlas</div><span class="tag">County forecasts</span></div></header>
+<main><div class="title"><h1 id="title">County corn yields</h1><p id="subtitle"></p></div>
+<div class="controls"><label>Harvest year<select id="year"></select></label><label>Checkpoint<select id="day"></select></label><label id="scenario">Scenario<select id="mask"></select></label><label>Region<select id="state"></select></label><button id="save">Export CSV ↓</button></div>
+<div id="note"></div><div class="kpi" id="stats"></div>
+<section><article><div class="flex"><h2>County map</h2><select aria-label="Map measure" id="field"><option>Predicted yield</option><option>Observed yield</option><option>Signed error</option><option>Absolute error</option></select></div>
+<svg id="map" role="img" aria-label="Corn Belt county map"></svg><div id="key"></div><p class="hint">Bushels per acre · Gray counties have no selected value. Select a county for its season.</p></article>
+<div class="stack"><article><div class="flex"><h2>County season</h2><select aria-label="County" id="county"></select></div><div id="detail"></div><svg id="chart" viewBox="0 0 420 146" aria-label="County seasonal predictions and observed yield"></svg><p class="hint">Green shows predictions by day of year. The dashed line marks observed yield.</p></article>
+<article><h2 id="comparison">Compare masks</h2><table><thead><tr><th>Scenario</th><th>Counties</th><th>RMSE</th><th>MAE</th><th>R²</th></tr></thead><tbody id="compare"></tbody></table><p class="hint">Rows use counties shared by every scenario at this checkpoint. Errors are in bu/ac. Select a row to switch scenarios.</p></article></div></section>
+<footer>Equal weight per county · Signed error = prediction − observed yield · County boundaries from the U.S. Census Bureau, 2023 · EPSG 5070</footer>
+</main><div id="tip" hidden></div>
+<script>
+const D=/*PAYLOAD*/null;
+const $=id=>document.getElementById(id), val=id=>$(id).value, keys=Object.keys, fmt=(v,n=1)=>Number.isFinite(v)?v.toFixed(n):'—';
+const labels={STUDY:'Published ICDL',CLEAN_REBUILT:'Rebuilt ICDL',PREVIOUS_CDL:'Previous CDL',FINAL_CDL:'Final CDL (hindsight)',TWO_YEAR_PRIOR_CDL:'Two-year lag',DIRECT_YIELD:'Direct yield',RESIDUAL_PLUS_TREND:'Trend + anomaly',TREND_ONLY:'Trend only'};
+const nameOf=f=>(D.names[f]||f)+', '+D.states[f.slice(0,2)], label=m=>labels[m]||m;
+const date=d=>new Date(Date.UTC(+val('year'),0,+d)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})+' · DOY '+d;
+function choices(id,items,fn=x=>x,def=items[0]){const prev=val(id);$(id).replaceChildren(...items.map(x=>new Option(fn(x),x)));$(id).value=items.includes(prev)?prev:def}
+const data=()=>D.data[val('year')][val('day')], current=()=>data()[val('mask')], inRegion=f=>!val('state')||f.startsWith(val('state'));
+const rows=()=>keys(current()).filter(inRegion);
+const sum=a=>a.reduce((s,v)=>s+v,0);
+function stats(ids,r){
+ const n=ids.length,mean=sum(ids.map(f=>r[f][0]))/n,err=ids.map(f=>r[f][1]-r[f][0]),sse=sum(err.map(x=>x*x)),sst=sum(ids.map(f=>(r[f][0]-mean)**2));
+ return [n,fmt(Math.sqrt(sse/n)),fmt(sum(err.map(Math.abs))/n),sst?fmt(1-sse/sst,3):'—']
+}
+if(D.demo){$('title').textContent='How much does the yield trend help?';$('subtitle').textContent='Archived 2022–2025 experiment · 200 trees · Seed 42 · Final CDL hindsight';$('comparison').textContent='Compare prediction methods'}
+else{$('title').textContent='Corn yield by crop mask';$('subtitle').textContent='Historical same-year CDL training · County forecasts in bushels per acre'}
+choices('year',keys(D.data),x=>x,keys(D.data).at(-1));
+const [w,h]=D.view;
+$('map').setAttribute('viewBox',[-18,-18,w+36,h+36].join(' '));
+$('map').innerHTML=Object.entries(D.paths).map(([f,p])=>'<path class="county" id="c'+f+'" data-f="'+f+'" d="'+p+'"/>').join('')+D.borders.map(p=>'<path fill="none" pointer-events="none" stroke="#536e61" stroke-width="3" d="'+p+'"/>').join('');
+const value=r=>[r[1],r[0],r[1]-r[0],Math.abs(r[1]-r[0])][$('field').selectedIndex];
+function draw(){
+ let dates=keys(D.data[val('year')]); choices('day',dates,date,dates.at(-1));
+ let masks=keys(data());choices('mask',masks,label,masks.includes('CLEAN_REBUILT')?'CLEAN_REBUILT':masks[0]);
+ let r=current();choices('state',['',...new Set(keys(r).map(f=>f.slice(0,2)))],s=>D.states[s]||'All states');
+ let ids=rows();choices('county',ids.slice().sort((a,b)=>nameOf(a).localeCompare(nameOf(b))),nameOf);
+ $('note').textContent=D.demo?'This saved experiment compares prediction methods using final crop maps. It cannot establish in-season mask performance.':val('year')==='2023'&&masks.includes('CLEAN_REBUILT')?'Verify 2023 rebuilt ICDL coverage before interpreting this comparison.':val('mask')==='FINAL_CDL'?'The final CDL is a hindsight benchmark.':'';
+ $('stats').innerHTML=stats(ids,r).map((n,i)=>'<div><small>'+['Counties','RMSE · bu/ac','MAE · bu/ac','R²'][i]+'</small><b>'+n+'</b></div>').join('');
+ let shared=ids.filter(f=>masks.every(m=>data()[m][f]));
+ $('compare').replaceChildren();
+ for(const m of masks){let tr=$('compare').insertRow();tr.className=m===val('mask')?'sel':'';for(const v of [label(m),...stats(shared,data()[m])])tr.insertCell().textContent=v;tr.onclick=()=>{$('mask').value=m;draw()}}
+ let values=ids.map(f=>value(r[f])),signed=$('field').selectedIndex===2;
+ let lo=Math.floor(Math.min(...values)),hi=Math.ceil(Math.max(...values));
+ if(signed){hi=Math.max(-lo,hi);lo=-hi}if(lo===hi)hi++;
+ let colors=signed?['#a34426','#ce7651','#efbc96','#fcf3df','#aed8ce','#4e9c99','#106566']:['#fff2be','#f5de84','#d3d477','#9ec579','#59a672','#238061','#104b3b'];
+ for(let f of keys(D.paths)){$('c'+f).style.fill=r[f]&&inRegion(f)?colors[Math.min(6,Math.floor(7*(value(r[f])-lo)/(hi-lo)))]:'#e6e9e5'}
+ $('key').innerHTML='<span>'+lo+'</span>'+colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'<span>'+hi+'</span>';
+ county()
+}
+function county(){
+ let f=val('county'),r=current()[f];if(!r)return;
+ document.querySelector('.active')?.classList.remove('active');$('c'+f)?.classList.add('active');
+ $('detail').textContent='Predicted '+fmt(r[1])+' · Observed '+fmt(r[0])+' · Error '+fmt(r[1]-r[0])+' bu/ac';
+ let pts=Object.entries(D.data[val('year')]).map(([d,g])=>[+d,g[val('mask')]?.[f]?.[1]]).filter(p=>Number.isFinite(p[1]));
+ const vals=[r[0],...pts.map(p=>p[1])],lo=Math.floor((Math.min(...vals)-2)/5)*5,hi=Math.ceil((Math.max(...vals)+2)/5)*5;
+ const x=d=>pts.length===1?220:42+(d-pts[0][0])*356/(pts.at(-1)[0]-pts[0][0]),y=v=>115-(v-lo)*97/(hi-lo);
+ let html=[hi,(hi+lo)/2,lo].map(v=>'<path d="M40 '+y(v)+'H405" stroke="#e1e7df"/><text x="0" y="'+(y(v)+4)+'">'+v+'</text>').join('');
+ html+='<path d="M40 '+y(r[0])+'H405" stroke="#b57b28" stroke-width="2" stroke-dasharray="5 4"/>';
+ pts.forEach(([d,v],i)=>{let prev=pts[i-1];if(prev&&d-prev[0]===16)html+='<path d="M'+x(prev[0])+' '+y(prev[1])+'L'+x(d)+' '+y(v)+'" stroke="#198764" stroke-width="2.5"/>';
+ html+='<circle cx="'+x(d)+'" cy="'+y(v)+'" r="'+(d==val('day')?6:3.5)+'" fill="#126747"><title>DOY '+d+' · '+fmt(v)+' bu/ac</title></circle>';
+ if(pts.length<9||i%2===0)html+='<text text-anchor="middle" x="'+x(d)+'" y="138">'+d+'</text>'});
+ $('chart').innerHTML='<g font-size="11" fill="#546b5d">'+html+'</g>'
+}
+$('map').onmousemove=e=>{let f=e.target.dataset.f,t=$('tip');t.hidden=!f||!current()[f]||!inRegion(f);if(t.hidden)return;t.textContent=nameOf(f)+' · '+fmt(value(current()[f]))+' bu/ac';t.style.left=Math.min(innerWidth-232,e.clientX+10)+'px';t.style.top=Math.max(4,e.clientY-42)+'px'};
+$('map').onmouseleave=()=>$('tip').hidden=true;
+$('map').onclick=e=>{let f=e.target.dataset.f;if(current()[f]&&inRegion(f)){$('county').value=f;county()}};
+for(const id of ['year','day','mask','state','field'])$(id).onchange=draw;
+$('county').onchange=county;
+$('save').onclick=()=>{let a=document.createElement('a'),lines=['FIPS,year,doy,scenario,observed,predicted,signed_error'];for(const f of rows()){let [o,p]=current()[f];lines.push([f,val('year'),val('day'),val('mask').replace(/[^a-zA-Z_0-9]/g,''),o,p,p-o].join(','))}a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='corn_'+val('year')+'_'+val('day')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw()
+</script></body></html>

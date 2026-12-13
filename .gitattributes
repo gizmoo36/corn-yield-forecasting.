@@ -1,0 +1,4 @@
+resources/inputs/part-* binary
+resources/reference/part-* binary
+*.gz binary
+*.zip binary

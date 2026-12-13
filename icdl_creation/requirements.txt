@@ -1,0 +1,10 @@
+-r ../requirements.txt
+earthengine-api
+pystac-client
+requests
+rasterio
+affine
+geopandas
+shapely
+pyproj
+joblib

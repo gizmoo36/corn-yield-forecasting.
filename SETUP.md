@@ -19,7 +19,7 @@ The dashboard demo uses the standard library. It works without Earth Engine, loc
 
 ## Prepare the data
 
-Run `python resources/restore.py inputs` at the project root. For the original source archive as well, use `python resources/restore.py all`. The three CSVs belong under `data/inputs/`. Keep the reference archive outside the input tree. The model recursively searches for CSVs and ZIPs and may encounter conflicting files if old runs are mixed with training data.
+Run `python resources/restore.py inputs` at the project root. For the original source archive as well, use `python resources/restore.py all`. The restore command places 71 CSVs under `data/inputs/`. For an existing checkout with the original three tables, you can run `python resources/restore.py exports` to add just the 68 MODIS and PRISM tables. Keep the reference archive outside the input tree. The model recursively searches for CSVs and ZIPs and may encounter conflicting files if old runs are mixed with training data.
 
 For an existing data directory, supply its path directly. For example, use this PowerShell command to check the MODIS files for a single forecast.
 
@@ -27,4 +27,4 @@ For an existing data directory, supply its path directly. For example, use this 
 python model/train.py --input-dir "D:\corn_yield\model_inputs" --test-years 2024 --doys 241 --check-inputs-only
 ```
 
-Follow the [extraction guide](modis_extraction/README.md) for missing MODIS or PRISM exports. The [ICDL instructions](icdl_creation/README.md) cover the additional geospatial dependencies, Earth Engine access and grid template needed to produce new masks. Store credentials locally. Run the [model commands](README.md) from this directory once the [input checklist](model/README.md) is complete.
+Follow the [extraction guide](modis_extraction/README.md) to regenerate MODIS or PRISM exports. The [ICDL instructions](icdl_creation/README.md) cover the additional geospatial dependencies, Earth Engine access and grid template needed to produce new masks. Store credentials locally. Run the [model commands](README.md) from this directory once the [input checklist](model/README.md) is complete.

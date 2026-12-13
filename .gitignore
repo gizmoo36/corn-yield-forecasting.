@@ -15,6 +15,7 @@
 *.csv
 !sources.csv
 !resources/inventory.csv
+!resources/exports/manifest.csv
 *.zip
 !dashboard/dossier/dossier_figure_inputs.zip
 # Credentials, local settings and Python tooling

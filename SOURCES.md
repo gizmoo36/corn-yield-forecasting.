@@ -22,4 +22,4 @@ The offline explorer is a new implementation. Its `example.csv.gz` comes from `c
 - [PRISM Climate Group](https://prism.oregonstate.edu/) and [SoilGrids](https://soilgrids.org/)
 - [U.S. Census Bureau county boundaries](https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_500k.zip)
 
-The [resources](resources/README.md) include project copies of USDA NASS county survey yields and both SoilGrids exports. Supply your own asset access, validated raster grid, MODIS exports and PRISM tables. Keep a record of the precise asset versions and exported input hashes used for each experiment.
+The [resources](resources/README.md) include project copies of USDA NASS county survey yields, both SoilGrids exports and the project author's `corn_exports_68.zip` in numbered parts. The [export manifest](resources/exports/manifest.csv) lists file hashes, year, family and county counts for the 50 MODIS and 18 PRISM tables. Regenerating imagery products requires asset access and a validated raster grid. Keep a record of the precise asset versions and exported input hashes used for each experiment.

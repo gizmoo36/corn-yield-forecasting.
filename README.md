@@ -21,11 +21,11 @@ Open `outputs/example.html`. The example uses saved 2022–2025 predictions to c
 | 3. [Yield model](model/README.md) | `model/train.py` | Forecasts, metrics, feature importance and audits |
 | 4. [Dashboard](dashboard/README.md) | `dashboard/build.py` | One offline HTML file with maps and county comparisons |
 
-If the monthly masks are already available, start at stage 2. If the model CSVs are ready, start at stage 3.
+The repository includes the study inputs. Start at stage 3 to reproduce the main analysis. Stages 1 and 2 are for rebuilding masks or generating new exports.
 
 ## Restore data and original scripts
 
-Run `python resources/restore.py all` from the project root to restore the NASS and SoilGrids tables to `data/inputs/` and the four original branch snapshots to `work/corn-yield-reference/`. See [resources](resources/README.md) for individual restore options. Generate the MODIS and PRISM tables separately, or use existing exports.
+Run `python resources/restore.py inputs` to put all 71 main-model CSVs in `data/inputs/`. These include 50 MODIS exports, 18 PRISM weather tables, one NASS yield table and two SoilGrids tables. Use `python resources/restore.py all` to include the original branch snapshots under `work/corn-yield-reference/`. See [resources](resources/README.md) for the [export manifest](resources/exports/manifest.csv) and restore options.
 
 ## Run a first comparison
 
@@ -34,6 +34,7 @@ Install the model dependencies in a clean environment. See [the input checklist]
 ```sh
 python -m pip install -r requirements.txt
 python model/test_workflow.py
+python resources/restore.py inputs
 python model/train.py --input-dir data/inputs --test-years 2024 --doys 241 --check-inputs-only
 python model/train.py --input-dir data/inputs --test-years 2024 --doys 241 --trees 200 --seed 42 --work-dir outputs/work --output-dir outputs/quick
 python dashboard/build.py --results outputs/quick

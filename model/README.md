@@ -2,6 +2,8 @@
 
 ## Input checklist
 
+From the repository root, run `python resources/restore.py inputs` to restore the 71 study CSVs for the two main scripts. See the [export manifest](../resources/exports/manifest.csv) for file hashes.
+
 Keep one consistent set of CSVs under `data/inputs` or supply `--input-dir`. The model scans subfolders and ZIPs. Keep results, unrelated ZIPs and older conflicting exports outside this directory.
 
 | Expected file | Study coverage |

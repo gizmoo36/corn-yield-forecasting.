@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corn yield dossier · 2022–2025</title>
+<style>
+body{margin:0;background:#f6f7f2;color:#153e37;font:16px/1.6 system-ui,sans-serif}main{max-width:31rem;margin:16vh auto;padding:2rem}h1{font:2.3rem Georgia,serif;margin:0}small{color:#086e60;font-weight:700;letter-spacing:.08em}progress{width:100%;accent-color:#107762}a{color:#08695a}
+</style></head>
+<body><main><small>12-STATE CORN BELT &nbsp; / &nbsp; 2022–2025</small>
+<h1>Corn yield dossier</h1>
+<p id="status" role="status">Loading county forecasts and maps (22 MB)…</p>
+<progress max="7" value="0"></progress>
+<p id="actions" hidden><a href="./">Open dashboard</a></p>
+<noscript>Enable JavaScript to explore the interactive dashboard.</noscript>
+</main>
+<script>
+(async () => {
+  const message = document.getElementById('status');
+  const bar = document.querySelector('progress');
+  const actions = document.getElementById('actions');
+  const expected = 'e65377eacaf2cc214a5e78eace5f09cd6db597d3c73566bcec93857ec7be9b95';
+  try {
+    if (location.protocol === 'file:') throw Error('Open the hosted dashboard, or run python docs/restore.py to create the offline HTML.');
+    if (!window.DecompressionStream || !crypto.subtle) throw Error('Please use a current browser over HTTPS.');
+    const pieces = await Promise.all(Array.from({length:7},async (_,i)=>{
+      const response = await fetch('./dashboard.part0'+i+'?v='+expected.slice(0,12));
+      if (!response.ok) throw Error('A data file is unavailable. Please refresh to retry.');
+      const bytes = await response.arrayBuffer();
+      bar.value++;
+      return bytes;
+    }));
+    message.textContent='Preparing the county maps…';
+    const stream = new Blob(pieces).stream().pipeThrough(new DecompressionStream('gzip'));
+    const html = await new Response(stream).arrayBuffer();
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',html));
+    if (Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('') !== expected)
+      throw Error('The dashboard did not pass its file check. Please refresh to retry.');
+    if (new URLSearchParams(location.search).has('download')) {
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+      link.download='corn_yield_10seed_binary.html';
+      link.textContent='Download the offline dashboard (49 MiB)';
+      message.textContent='Open the downloaded HTML in your browser. If the download did not start, use the link below.';
+      bar.hidden=true;
+      actions.hidden=false;
+      actions.before(link);
+      link.click();
+      return;
+    }
+    const source = new TextDecoder().decode(html);
+    document.open();
+    document.write(source);
+    document.close();
+  } catch (error) {
+    bar.hidden=true;
+    message.textContent=error.message;
+    actions.hidden=false;
+  }
+})();
+</script></body></html>

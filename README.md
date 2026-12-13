@@ -2,6 +2,14 @@
 
 How does the choice of corn mask change county yield forecasts during the growing season? This project tests earlier CDL maps, monthly in-season crop maps and final CDL maps on matched counties across 12 U.S. Corn Belt states. Yield is measured in bushels per acre.
 
+**[Launch interactive dashboard](https://gizmoo36.github.io/corn-yield-forecasting./)** · [Download the offline HTML (49 MiB)](https://gizmoo36.github.io/corn-yield-forecasting./?download=1)
+
+Explore county forecasts for 2022–2025. Pick a year and forecast date, then hover over a county to see its yield error in bushels per acre. Choose **Model comparisons** to compare the five binary corn masks from day 193 onward, or **Seed comparison** to inspect the ten individual runs.
+
+This dashboard shows a saved 10-seed ensemble (200 trees per seed). Each county needs at least three reported yields in the prior five years. Scores use counties with reported yields and forecasts for every mask available on that date. Final CDL is a hindsight benchmark. The example below is a separate study.
+
+For an offline copy from a local checkout, run `python docs/restore.py` from the repository root and open `outputs/corn_yield_10seed_binary.html`. The seven compressed files under `docs/` contain the complete dashboard.
+
 ## Try the project
 
 Start with the [Windows setup guide](SETUP.md) or run this command from the repository root with Python 3.12. The example needs only the Python standard library and opens offline in a browser.

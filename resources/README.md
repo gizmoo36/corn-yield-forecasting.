@@ -1,5 +1,7 @@
 # Data and source archives
 
+**Dual-baseline dashboard:** `python resources/restore.py dual` restores the original 71 CSVs plus 33 verified CornTest bundles. Three additional 2023 rebuilt ICDL exports are embedded in the runner. The monthly files can contain multiple aggregation methods; this study reads binary rows only. The `all` option also includes the new bundles.
+
 Run these commands from the repository root after a full clone or ZIP download. Python 3.12 and its standard library are sufficient. The restore script joins the binary parts, verifies each archive against its SHA-256 digest and skips identical files. If your local copy differs, the script stops before replacing it.
 
 | Command | Contents |

@@ -1,7 +1,9 @@
 """Restore verified project archives using the Python standard library."""
 import argparse
+import gzip
 import hashlib
 import io
+import json
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -16,11 +18,38 @@ GROUPS = {
     "inputs": ("inputs", "exports"),
     "exports": ("exports",),
     "reference": ("reference",),
-    "all": tuple(DIGESTS),
+    "dual": ("inputs", "exports", "dual"),
+    "all": (*DIGESTS, "dual"),
 }
 
 
+def restore_dual(check_only):
+    """Add only the holdout bundles required by the paired dashboard run."""
+    folder = HERE / "dual"
+    files = json.loads((folder / "sha256.json").read_text(encoding="utf-8"))
+    base = ROOT / "data" / "inputs"
+    if len(files) != 33:
+        raise SystemExit("Expected 33 external test bundles.")
+    for name, expected in files.items():
+        path = base / name
+        if path.resolve().parent != base.resolve() or not name.startswith("CornTest_"):
+            raise SystemExit(f"Invalid holdout filename: {name}")
+        data = gzip.decompress((folder / (name + ".gz")).read_bytes())
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise SystemExit(f"Holdout checksum mismatch: {name}")
+        if not check_only:
+            if path.exists():
+                if path.read_bytes() != data:
+                    raise SystemExit(f"Keeping your existing file. Resolve the conflict at {path}")
+            else:
+                with path.open("xb") as target:
+                    target.write(data)
+    print(f"Verified {len(files)} dual-model holdouts. The runner supplies the three 2023 rebuilt masks.")
+
+
 def restore(group, check_only=False):
+    if group == "dual":
+        return restore_dual(check_only)
     parts = sorted((HERE / group).glob("part-*"))
     payload = b"".join(p.read_bytes() for p in parts)
     if hashlib.sha256(payload).hexdigest() != DIGESTS[group]:
@@ -56,7 +85,7 @@ def restore(group, check_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=GROUPS, nargs="?", default="inputs",
-                        help="inputs restores all 71 model CSVs. exports restores just MODIS and PRISM.")
+                        help="dual restores the 71 original CSVs and 33 additional holdouts for the dashboard. inputs restores just the original set.")
     parser.add_argument("--check", action="store_true", help="Verify archive checksums without writing files")
     args = parser.parse_args()
     for group in GROUPS[args.group]:

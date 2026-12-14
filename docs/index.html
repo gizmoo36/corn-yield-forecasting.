@@ -7,8 +7,8 @@ body{margin:0;background:#f6f7f2;color:#153e37;font:16px/1.6 system-ui,sans-seri
 </style></head>
 <body><main><small>12-STATE CORN BELT &nbsp; / &nbsp; 2022–2025</small>
 <h1>Corn yield dossier</h1>
-<p id="status" role="status">Loading county forecasts and maps (22 MB)…</p>
-<progress max="7" value="0"></progress>
+<p id="status" role="status">Loading county forecasts and maps (48 MB)…</p>
+<progress max="14" value="0"></progress>
 <p id="actions" hidden><a href="./">Open dashboard</a></p>
 <noscript>Enable JavaScript to explore the interactive dashboard.</noscript>
 </main>
@@ -17,12 +17,12 @@ body{margin:0;background:#f6f7f2;color:#153e37;font:16px/1.6 system-ui,sans-seri
   const message = document.getElementById('status');
   const bar = document.querySelector('progress');
   const actions = document.getElementById('actions');
-  const expected = 'e65377eacaf2cc214a5e78eace5f09cd6db597d3c73566bcec93857ec7be9b95';
+  const expected = '06c33a1c7bd92726da351fa6e5a0f595eb9dffc57c08e506dc95eb7843b8d962';
   try {
     if (location.protocol === 'file:') throw Error('Open the hosted dashboard, or run python docs/restore.py to create the offline HTML.');
     if (!window.DecompressionStream || !crypto.subtle) throw Error('Please use a current browser over HTTPS.');
-    const pieces = await Promise.all(Array.from({length:7},async (_,i)=>{
-      const response = await fetch('./dashboard.part0'+i+'?v='+expected.slice(0,12));
+    const pieces = await Promise.all(Array.from({length:14},async (_,i)=>{
+      const response = await fetch('./dashboard.part'+String(i).padStart(2,'0')+'?v='+expected.slice(0,12));
       if (!response.ok) throw Error('A data file is unavailable. Please refresh to retry.');
       const bytes = await response.arrayBuffer();
       bar.value++;
@@ -37,8 +37,8 @@ body{margin:0;background:#f6f7f2;color:#153e37;font:16px/1.6 system-ui,sans-seri
     if (new URLSearchParams(location.search).has('download')) {
       const link=document.createElement('a');
       link.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
-      link.download='corn_yield_10seed_binary.html';
-      link.textContent='Download the offline dashboard (49 MiB)';
+      link.download='corn_yield_dual_figures.html';
+      link.textContent='Download the offline dashboard (104 MiB)';
       message.textContent='Open the downloaded HTML in your browser. If the download did not start, use the link below.';
       bar.hidden=true;
       actions.hidden=false;

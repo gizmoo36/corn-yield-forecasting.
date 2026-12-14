@@ -17,7 +17,21 @@ Start-Process outputs/example.html
 
 The dashboard demo uses the standard library. It works without Earth Engine, local forecasts or a GPU.
 
-## Prepare the data
+## Published comparison
+
+To view the saved results, run `python docs/restore.py` and open `outputs/corn_yield_dual_figures.html`. To train both baselines after installing the dependencies above:
+
+```powershell
+python resources/restore.py dual
+python model/corn_yield_dual_figures.py --input-dir data/inputs --rank-seeds 10 --jobs -1 --check-inputs-only
+python -u model/corn_yield_dual_figures.py --input-dir data/inputs --rank-seeds 10 --jobs -1
+```
+
+The check covers required MODIS sources and metadata; fitting also validates yield, weather and soil inputs. Use the same command and unchanged inputs to resume. For a lower CPU load, choose `--jobs 2` from the start. Omitting `--rank-seeds 10` reduces the feature study to seed 42. The main forecast ensemble still uses ten seeds.
+
+To regenerate the dashboard from a completed local run, keep its ranking and checkpoint folders and use `python model/corn_yield_dual_figures.py --input-dir data/inputs --dashboard-only`. The saved results in this repository are for analysis, not a local training checkpoint.
+
+## Prepare data for the earlier scripts
 
 Run `python resources/restore.py inputs` at the project root. For the original source archive as well, use `python resources/restore.py all`. The restore command places 71 CSVs under `data/inputs/`. For an existing checkout with the original three tables, you can run `python resources/restore.py exports` to add just the 68 MODIS and PRISM tables. Keep the reference archive outside the input tree. The model recursively searches for CSVs and ZIPs and may encounter conflicting files if old runs are mixed with training data.
 

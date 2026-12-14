@@ -1,5 +1,7 @@
 # Offline county explorer
 
+For the [published dashboard](https://gizmoo36.github.io/corn-yield-forecasting./), run `python docs/restore.py` at the repository root, then open `outputs/corn_yield_dual_figures.html`. To regenerate it from training, use [the dual runner](../SETUP.md#published-comparison). The examples below are separate.
+
 Run one command from the project root, then open the resulting HTML in a browser. Each file embeds its own maps and predictions. No server, credentials or internet connection are needed to view it.
 
 ```sh

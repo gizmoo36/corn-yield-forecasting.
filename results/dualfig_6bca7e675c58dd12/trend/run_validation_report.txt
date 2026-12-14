@@ -1,0 +1,18 @@
+RUN VALIDATION PASSED
+Years: [2022, 2023, 2024, 2025]; seeds=[42, 43, 44, 45, 46, 47, 48, 49, 50, 51]; trees=200.
+Published evaluations: 24/24 scheduled.
+Before DOY 193, only the CDL scenarios are evaluated.
+Required scenarios completed; counties/observed yields/baselines match across masks per checkpoint.
+Only same-year-CDL training; ten fitted models per year/checkpoint, one per seed.
+One- and two-year-prior CDL are inference controls only.
+All audited training years precede the evaluation year.
+
+2022: published 6 checkpoints; our ICDL 6 checkpoints; published county counts 845–851.
+2023: published 6 checkpoints; our ICDL 6 checkpoints; published county counts 810–810.
+2024: published 6 checkpoints; our ICDL 6 checkpoints; published county counts 686–698.
+2025: published 6 checkpoints; our ICDL 6 checkpoints; published county counts 636–647.
+
+See paired comparison tables and figures/.
+Positive delta_R2 favors STUDY; negative delta_RMSE/MAE favors STUDY.
+This checks pipeline consistency, not proof of classification accuracy or historical release dates.
+PRISM remains retrospective. Review input_modis_audit.csv for missing timing metadata.

@@ -1,5 +1,9 @@
 # Fit and evaluate the yield model
 
+## Published dual-baseline runner
+
+[`corn_yield_dual_figures.py`](corn_yield_dual_figures.py) runs both historical rules, five binary test masks and the feature study. Use [the paired setup](../SETUP.md#published-comparison) and [results guide](../results/dualfig_6bca7e675c58dd12/). The checklist below covers the older standalone comparisons.
+
 ## Input checklist
 
 From the repository root, run `python resources/restore.py inputs` to restore the 71 study CSVs for the two main scripts. See the [export manifest](../resources/exports/manifest.csv) for file hashes.

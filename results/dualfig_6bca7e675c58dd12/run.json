@@ -1,0 +1,71 @@
+{
+  "test_years": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "doys": [
+    65,
+    81,
+    97,
+    113,
+    129,
+    145,
+    161,
+    177,
+    193,
+    209,
+    225,
+    241,
+    257,
+    273
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "ranking_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "trees": 200,
+  "jobs": -1,
+  "vegetation_scales": {
+    "NDVI": 1.0,
+    "EVI_scaled": 1.0,
+    "EVI2": 1.0,
+    "NDMI": 1.0,
+    "NDWI": 1.0,
+    "NIRv": 1.0,
+    "GCI": 1.0
+  },
+  "mask_policy": "binary_only",
+  "prior_cdl_only": false,
+  "our_icdl_only": false,
+  "year_predictor": true,
+  "small_cohort_threshold": 30,
+  "runner_sha256": "a56cfe8a6d96f4f2b6b87f70446d50b77ff61b44a0a8a5baba0dfa66c20e5340",
+  "dashboard_sha256": "06c33a1c7bd92726da351fa6e5a0f595eb9dffc57c08e506dc95eb7843b8d962",
+  "baseline_policies": [
+    "Strict 3-of-5 mean",
+    "Expanding linear trend"
+  ],
+  "run": "dualfig_6bca7e675c58dd12"
+}

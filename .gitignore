@@ -16,6 +16,8 @@
 !sources.csv
 !resources/inventory.csv
 !resources/exports/manifest.csv
+!results/dualfig_6bca7e675c58dd12/**/*.csv
+/model/corn_yield_dual_figures.html
 *.zip
 !dashboard/dossier/dossier_figure_inputs.zip
 # Credentials, local settings and Python tooling

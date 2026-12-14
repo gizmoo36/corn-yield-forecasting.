@@ -1,5 +1,7 @@
 # Sources and changes
 
+The [dual-baseline run](results/dualfig_6bca7e675c58dd12/) comes from the project’s completed 2022–2025 model run. The exact Python runner includes archived maps for the dashboard, historical experiments and corrected 2023 rebuilt ICDL county exports. The HTML and runner checksums are in the run record. The 33 additional holdout files in `resources/dual/` are compressed copies of the original inputs, verified against the run manifest.
+
 This is a curated working copy of [vvandavasi-source/corn-yield-prediction-ml](https://github.com/vvandavasi-source/corn-yield-prediction-ml). The original BSE 509 team includes V. Vandavasi, L. Reeder and G. Tellez-Giron. Original contributions retain their attribution. No new license has been applied.
 
 | Source | Material retained |

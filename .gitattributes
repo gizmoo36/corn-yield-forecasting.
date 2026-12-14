@@ -3,3 +3,5 @@ resources/reference/part-* binary
 *.gz binary
 *.zip binary
 resources/exports/part-* binary
+docs/dashboard.part* binary
+model/corn_yield_dual_figures.py -text
